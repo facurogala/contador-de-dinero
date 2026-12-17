@@ -1,0 +1,135 @@
+<!doctype html>
+<html lang="es">
+  <head>
+    <meta charset="UTF-8" />
+    <style>
+      * { box-sizing: border-box; }
+      html, body {
+        margin: 0;
+        padding: 0;
+        width: 100%;
+        height: 100%;
+        overflow: hidden;
+      }
+      body {
+        font-family: Arial, Helvetica, sans-serif;
+      }
+      .art {
+        position: relative;
+        width: 100vw;
+        height: 100vh;
+        overflow: hidden;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        background: linear-gradient(135deg, #43a047 0%, #2e7d32 55%, #1b5e20 100%);
+      }
+      .art::before {
+        content: '';
+        position: absolute;
+        width: 78vmin;
+        height: 78vmin;
+        border-radius: 50%;
+        background: rgba(255, 255, 255, 0.07);
+        top: -44vmin;
+        right: -34vmin;
+      }
+      .art::after {
+        content: '';
+        position: absolute;
+        width: 46vmin;
+        height: 46vmin;
+        border-radius: 50%;
+        background: rgba(0, 0, 0, 0.08);
+        bottom: -28vmin;
+        left: -18vmin;
+      }
+      .tile {
+        position: relative;
+        z-index: 1;
+        width: 58.6vmin;
+        height: 58.6vmin;
+        background: #ffffff;
+        border-radius: 26%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        box-shadow: 0 3.4vmin 7vmin rgba(0, 0, 0, 0.28);
+      }
+      .dollar {
+        position: relative;
+        z-index: 2;
+        color: #22c55e;
+        font-size: 42vmin;
+        font-weight: 900;
+        line-height: 1;
+        margin-top: -3.4vmin;
+      }
+      body.splash .art {
+        flex-direction: column;
+        gap: 11vmin;
+        background:
+          radial-gradient(60% 45% at 50% 34%, rgba(74, 222, 128, 0.18), transparent 70%),
+          linear-gradient(160deg, #151718 0%, #0c0e0f 100%);
+      }
+      body.splash .art::before {
+        background: rgba(74, 222, 128, 0.05);
+      }
+      body.splash .art::after {
+        background: rgba(255, 255, 255, 0.02);
+      }
+      body.splash .tile {
+        width: 33vmin;
+        height: 33vmin;
+      }
+      body.splash .dollar {
+        font-size: 23.4vmin;
+        margin-top: -1.9vmin;
+      }
+      .wordmark {
+        display: none;
+        position: relative;
+        z-index: 1;
+        color: #ffffff;
+        font-weight: 700;
+        font-size: 4.25vmin;
+        letter-spacing: 0.2vmin;
+        text-align: center;
+      }
+      body.splash .wordmark {
+        display: block;
+      }
+      .wordmark small {
+        display: block;
+        margin-top: 0.95vmin;
+        font-size: 2.05vmin;
+        font-weight: 500;
+        letter-spacing: 0.55vmin;
+        color: rgba(255, 255, 255, 0.82);
+        text-transform: uppercase;
+      }
+      body.bg .tile {
+        display: none;
+      }
+      body.foreground .art {
+        background: transparent;
+      }
+      body.foreground .art::before,
+      body.foreground .art::after {
+        display: none;
+      }
+    </style>
+  </head>
+  <body>
+    <div class="art">
+      <div class="tile"><span class="dollar">$</span></div>
+      <div class="wordmark">Contador de Dinero<small>Tu tope diario</small></div>
+    </div>
+    <script>
+      const type = new URLSearchParams(location.search).get('type');
+      if (type === 'splash') document.body.classList.add('splash');
+      if (type === 'bg') document.body.classList.add('bg');
+      if (type === 'foreground') document.body.classList.add('foreground');
+    </script>
+  </body>
+</html>

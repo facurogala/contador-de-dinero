@@ -1,0 +1,13 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+    <string name="app_name">Contador de Dinero</string>
+    <string name="title_activity_main">Contador de Dinero</string>
+    <string name="package_name">com.contadordinero.app</string>
+    <string name="custom_url_scheme">com.contadordinero.app</string>
+    <string name="widget_title">HOY PODÉS GASTAR</string>
+    <string name="widget_placeholder_amount">—</string>
+    <string name="widget_placeholder_subtitle">Abrí la app para calcular</string>
+    <string name="widget_placeholder_days">—</string>
+    <string name="widget_days_label">días</string>
+    <string name="widget_description">Tu disponible para gastar hoy</string>
+</resources>

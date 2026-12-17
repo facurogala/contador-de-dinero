@@ -1,0 +1,20 @@
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="64dp"
+    android:height="64dp"
+    android:viewportWidth="64"
+    android:viewportHeight="64">
+
+    <!-- Dark track -->
+    <path
+        android:pathData="M32,6 A26,26 0 1,1 32,58 A26,26 0 1,1 32,6"
+        android:strokeColor="#2F3334"
+        android:strokeWidth="5"
+        android:strokeLineCap="round" />
+
+    <!-- Green 270-degree arc -->
+    <path
+        android:pathData="M32,6 A26,26 0 1,1 6,32"
+        android:strokeColor="#4ADE80"
+        android:strokeWidth="5"
+        android:strokeLineCap="round" />
+</vector>
