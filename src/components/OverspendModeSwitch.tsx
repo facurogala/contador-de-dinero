@@ -9,7 +9,8 @@ interface OverspendModeSwitchProps {
 
 /**
  * Simple sliding toggle for what happens when the user overspends.
- * Off (knob left, ✕) = lower the daily cap · On (knob right, ✓) = block spending.
+ * Off (knob left, ✕) = lower the daily cap · On (knob right, ✓) = keep the
+ * daily plan and block spending once the accumulated allowance goes negative.
  * Applies the change right away without touching the rest of the budget.
  */
 export const OverspendModeSwitch: React.FC<OverspendModeSwitchProps> = ({
@@ -23,8 +24,8 @@ export const OverspendModeSwitch: React.FC<OverspendModeSwitchProps> = ({
       type="button"
       role="switch"
       aria-checked={isBlock}
-      aria-label="Si te pasás del tope: bloquear gasto"
-      title={isBlock ? 'Bloquear gasto' : 'Bajar el tope'}
+      aria-label="Si te pasás del tope: bloquear si me paso"
+      title={isBlock ? 'Bloquear si me paso' : 'Bajar el tope'}
       className={`toggle-switch ${isBlock ? 'is-on' : ''}`}
       onClick={() => onChange(isBlock ? 'adjustDaily' : 'keepDaily')}
     >

@@ -111,7 +111,7 @@ describe('calculateBudgetSummary', () => {
     expect(day1.grandeExpenses).toBe(125_000);
   });
 
-  it('keeps today\'s cap and prorates a same-day payment to future days', () => {
+  it('raises today\'s cap and prorates a same-day payment to future days', () => {
     const movements: Movement[] = [
       {
         id: 'inc-1',
@@ -126,11 +126,11 @@ describe('calculateBudgetSummary', () => {
     const summary = calculateBudgetSummary(baseConfig, movements, '2026-12-12');
     expect(summary.totalCapital).toBe(1_200_000);
     expect(summary.spendableTotal).toBe(700_000);
-    expect(summary.baseDailyAllowance).toBe(25_000);
-    expect(summary.dailyBaseAllowance).toBe(25_000);
-    expect(summary.availableToday).toBe(25_000);
+    expect(summary.baseDailyAllowance).toBe(35_000);
+    expect(summary.dailyBaseAllowance).toBe(35_000);
+    expect(summary.availableToday).toBe(35_000);
     expect(summary.tomorrowAllowanceIfZeroToday).toBeCloseTo(36_842.1053, 3);
-    expect(summary.availableThisWeek).toBeCloseTo(238_157.8947, 3);
+    expect(summary.availableThisWeek).toBe(245_000);
   });
 
   it('tracks hormiga expenses separately', () => {
@@ -192,7 +192,7 @@ describe('adding and removing money', () => {
     largeExpenseMin: 50_000,
   };
 
-  it('keeps today\'s cap and raises future days when income is added mid-cycle', () => {
+  it('raises today\'s cap and future days when income is added mid-cycle', () => {
     const base = calculateBudgetSummary(midCycleConfig, [], '2026-12-13');
     expect(base.baseDailyAllowance).toBe(25_000);
     expect(base.dailyBaseAllowance).toBeCloseTo(45_454.5455, 3);
@@ -213,10 +213,10 @@ describe('adding and removing money', () => {
       ],
       '2026-12-13'
     );
-    expect(withIncome.dailyBaseAllowance).toBeCloseTo(45_454.5455, 3);
-    expect(withIncome.availableToday).toBeCloseTo(45_454.5455, 3);
+    expect(withIncome.dailyBaseAllowance).toBeCloseTo(63_636.3636, 3);
+    expect(withIncome.availableToday).toBeCloseTo(63_636.3636, 3);
     expect(withIncome.tomorrowAllowanceIfZeroToday).toBe(70_000);
-    expect(withIncome.availableThisWeek).toBeCloseTo(438_181.8182, 3);
+    expect(withIncome.availableThisWeek).toBeCloseTo(445_454.5455, 3);
   });
 
   it('lowers the weekly limit by the full amount of an expense', () => {
@@ -238,7 +238,7 @@ describe('adding and removing money', () => {
 
     expect(withExpense.dailyBaseAllowance).toBeCloseTo(45_454.5455, 3);
     expect(withExpense.availableToday).toBeCloseTo(-54_545.4545, 3);
-    expect(withExpense.availableThisWeek).toBe(240_000);
+    expect(withExpense.availableThisWeek).toBeCloseTo(254_545.4545, 3);
     expect(withExpense.spendableRemaining).toBe(400_000);
   });
 
@@ -267,11 +267,11 @@ describe('adding and removing money', () => {
       '2026-12-13'
     );
 
-    // Today's 200k income covers 200k of the 300k spent today.
-    expect(summary.availableToday).toBeCloseTo(-54_545.4545, 3);
+    // Every peso spent today lowers the day: 300k spent against a 63.6k share.
+    expect(summary.availableToday).toBeCloseTo(-236_363.6364, 3);
     expect(summary.tomorrowAllowanceIfZeroToday).toBe(40_000);
     // 400k left over the 10 days after today; today contributes 0 more.
-    expect(summary.availableThisWeek).toBe(240_000);
+    expect(summary.availableThisWeek).toBeCloseTo(254_545.4545, 3);
   });
 
   it('fills today\'s cap with same-day income and prorates the rest', () => {
@@ -306,17 +306,55 @@ describe('adding and removing money', () => {
     ];
 
     const summary = calculateBudgetSummary(config, movements, '2026-12-12');
-    expect(summary.baseDailyAllowance).toBe(20_000);
-    expect(summary.dailyBaseAllowance).toBe(20_000);
-    // The 11k spent is covered by the income, so the day is full again.
-    expect(summary.availableToday).toBe(20_000);
+    expect(summary.baseDailyAllowance).toBeCloseTo(21_033.3333, 3);
+    expect(summary.dailyBaseAllowance).toBeCloseTo(21_033.3333, 3);
+    // The 11k expense lowers the day; the income already raised the cap.
+    expect(summary.availableToday).toBeCloseTo(10_033.3333, 3);
     // The 20k surplus is spread over the 29 days left.
-    expect(summary.availableThisWeek).toBeCloseTo(144_137.9310, 3);
+    expect(summary.availableThisWeek).toBeCloseTo(144_666.6667, 3);
     expect(summary.tomorrowAllowanceIfZeroToday).toBeCloseTo(21_379.3103, 3);
     expect(summary.spendableRemaining).toBe(620_000);
 
     const withoutIncome = calculateBudgetSummary(config, [movements[0]], '2026-12-12');
     expect(withoutIncome.availableToday).toBe(9_000);
+  });
+
+  it('raises today\'s cap as soon as a big payment arrives (real scenario)', () => {
+    // Reconstructed from the app: Día 5 de 17, plata 932.630, meta 600.000.
+    const config: BudgetConfig = {
+      initialBalance: 833_000,
+      savingsGoal: 600_000,
+      cycleStartDate: '2026-12-15',
+      cycleDays: 17,
+      currencySymbol: '$',
+      overspendMode: 'adjustDaily',
+      smallExpenseMax: 10_000,
+      largeExpenseMin: 50_000,
+    };
+    const today = '2026-12-19';
+    const movements: Movement[] = [
+      { id: 'i1', type: 'income', amount: 155_000, date: '2026-12-16', createdAt: 1, sourceOrCategory: 'Sueldo' },
+      { id: 'e1', type: 'expense', amount: 112_200, date: '2026-12-17', createdAt: 2, sourceOrCategory: 'Servicios', expenseKind: 'normal' },
+      { id: 'e2', type: 'expense', amount: 15_170, date: '2026-12-18', createdAt: 3, sourceOrCategory: 'Kiosco', expenseKind: 'hormiga' },
+      { id: 'i2', type: 'income', amount: 72_000, date: today, createdAt: 4, sourceOrCategory: 'Sueldo' },
+    ];
+
+    const before = calculateBudgetSummary(config, movements, today);
+    expect(Math.round(before.availableToday)).toBe(25_587);
+    expect(Math.round(before.carryOverFromPreviousDays)).toBe(-19_135);
+
+    const after = calculateBudgetSummary(
+      config,
+      [...movements, { id: 'i3', type: 'income', amount: 600_000, date: today, createdAt: 5, sourceOrCategory: 'Sueldo' }],
+      today
+    );
+    expect(Math.round(after.availableToday)).toBe(71_741);
+    expect(Math.round(after.carryOverFromPreviousDays)).toBe(122_042);
+
+    // Removing the payment goes back exactly to the previous state.
+    const removed = calculateBudgetSummary(config, movements, today);
+    expect(removed.availableToday).toBe(before.availableToday);
+    expect(removed.availableThisWeek).toBe(before.availableThisWeek);
   });
 });
 
@@ -352,7 +390,7 @@ describe('overspend modes', () => {
     expect(summary.blockedDays).toBe(6);
     expect(summary.tomorrowAllowanceIfZeroToday).toBe(0);
     expect(summary.futureDailyAllowance).toBe(25_000);
-    expect(summary.availableThisWeek).toBe(150_000);
+    expect(summary.availableThisWeek).toBeCloseTo(63_636.3636, 3);
     expect(summary.spendableRemaining).toBe(100_000);
     expect(summary.projectedSavings).toBe(500_000);
     expect(summary.projectedSavingsShortfall).toBe(0);
@@ -371,7 +409,7 @@ describe('overspend modes', () => {
     expect(summary.isBlocked).toBe(false);
     expect(summary.blockedDays).toBe(0);
     expect(summary.tomorrowAllowanceIfZeroToday).toBe(175_000);
-    expect(summary.availableThisWeek).toBe(300_000);
+    expect(summary.availableThisWeek).toBeCloseTo(254_545.4545, 3);
     expect(summary.projectedSavings).toBe(500_000);
     expect(summary.projectedSavingsShortfall).toBe(0);
   });
@@ -423,9 +461,33 @@ describe('overspend modes', () => {
     expect(summary.availableToday).toBeCloseTo(-354_545.4545, 3);
     expect(summary.tomorrowAllowanceIfZeroToday).toBeCloseTo(10_000, 3);
     expect(summary.futureDailyAllowance).toBeCloseTo(10_000, 3);
-    expect(summary.availableThisWeek).toBe(60_000);
+    expect(summary.availableThisWeek).toBeCloseTo(63_636.3636, 3);
     expect(summary.projectedSavings).toBe(500_000);
     expect(summary.projectedSavingsShortfall).toBe(0);
+  });
+
+  it('keepDaily blocks when today\'s spending exceeds the kept plan even with a payment', () => {
+    const config: BudgetConfig = {
+      initialBalance: 0,
+      savingsGoal: 500_000,
+      cycleStartDate: '2026-12-04',
+      cycleDays: 20,
+      currencySymbol: '$',
+      overspendMode: 'keepDaily',
+      smallExpenseMax: 10_000,
+      largeExpenseMin: 50_000,
+    };
+    const movements: Movement[] = [
+      { id: 'inc', type: 'income', amount: 1_000_000, date: '2026-12-13', createdAt: 1, sourceOrCategory: 'Cliente' },
+      { id: 'exp', type: 'expense', amount: 400_000, date: '2026-12-13', createdAt: 2, sourceOrCategory: 'Auto', expenseKind: 'grande' },
+    ];
+
+    const summary = calculateBudgetSummary(config, movements, '2026-12-13');
+    expect(summary.spendableRemaining).toBe(100_000);
+    // 400k spent against a 250k accumulated allowance: blocked, even though
+    // the 1M payment arrived the same day.
+    expect(summary.availableToday).toBe(0);
+    expect(summary.isBlocked).toBe(true);
   });
 });
 

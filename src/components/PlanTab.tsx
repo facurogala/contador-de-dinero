@@ -307,7 +307,7 @@ export const PlanTab: React.FC<PlanTabProps> = ({
               overspendMode === 'keepDaily' ? 'is-active' : ''
             }`}
           >
-            Bloquear gasto
+            Bloquear si me paso
           </span>
         </div>
         <span className="field-hint mode-switch-hint">

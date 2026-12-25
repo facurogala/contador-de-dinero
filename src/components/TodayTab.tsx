@@ -77,6 +77,10 @@ export const TodayTab: React.FC<TodayTabProps> = ({
 
   // Shown to the user including today, matching the "Días restantes" field in Plan.
   const daysLeftInclusive = Math.max(1, summary.daysRemaining + 1);
+  // What the money left really supports per day from here on. It differs from
+  // the flat plan (baseDailyAllowance) when past days already ran a deficit.
+  const remainingDailyAverage =
+    Math.max(0, summary.spendableRemaining) / daysLeftInclusive;
   const originalDailyAllowance = summary.baseDailyAllowance;
   const dailyRateAdjustment = summary.carryOverFromPreviousDays / daysLeftInclusive;
   const incomeUsedToday = Math.min(summary.todayIncome, summary.todayExpenses);
@@ -87,9 +91,6 @@ export const TodayTab: React.FC<TodayTabProps> = ({
     summary.overspendMode === 'keepDaily' &&
     summary.carryOverFromPreviousDays < 0 &&
     !isBlockedToday;
-  const hideWeekCard =
-    summary.overspendMode === 'keepDaily' &&
-    summary.carryOverFromPreviousDays < 0;
   const futureCapDrop = summary.dailyBaseAllowance - summary.futureDailyAllowance;
   const showFutureCapDrop =
     summary.overspendMode === 'adjustDaily' &&
@@ -177,7 +178,7 @@ export const TodayTab: React.FC<TodayTabProps> = ({
               summary.overspendMode === 'keepDaily' ? 'is-active' : ''
             }`}
           >
-            Bloquear gasto
+            Bloquear si me paso
           </span>
         </div>
 
@@ -227,14 +228,27 @@ export const TodayTab: React.FC<TodayTabProps> = ({
 
           {summary.spendableTotal > 0 &&
             (summary.overspendMode === 'keepDaily' ? (
-              isRecoveringToday && (
+              isRecoveringToday ? (
                 <div className="hero-rate-note is-negative">
                   <span>
                     Recuperando el exceso: hoy{' '}
-                    <strong>{formatMoney(summary.dailyBaseAllowance)}</strong> · normal{' '}
-                    {formatMoney(summary.baseDailyAllowance)}/día.
+                    <strong>{formatMoney(summary.dailyBaseAllowance)}</strong> · promedio
+                    restante {formatMoney(remainingDailyAverage)}/día.
                   </span>
                 </div>
+              ) : (
+                !isBlockedToday &&
+                summary.carryOverFromPreviousDays >= 500 && (
+                  <div className="hero-rate-note is-positive">
+                    <span>
+                      Incluye{' '}
+                      <strong>
+                        {formatMoney(summary.carryOverFromPreviousDays)}
+                      </strong>{' '}
+                      acumulados de días sin gastar.
+                    </span>
+                  </div>
+                )
               )
             ) : (
               summary.dailyBaseAllowance > 0 &&
@@ -262,7 +276,7 @@ export const TodayTab: React.FC<TodayTabProps> = ({
                     <strong>
                       {formatMoney(Math.abs(dailyRateAdjustment))}/día
                     </strong>{' '}
-                    (antes {formatMoney(originalDailyAllowance)})
+                    (promedio del ciclo {formatMoney(originalDailyAllowance)})
                   </span>
                 </div>
               )
@@ -272,7 +286,7 @@ export const TodayTab: React.FC<TodayTabProps> = ({
         {summary.spendableRemaining > 0 && (
           <p className="hero-remaining-line">
             Te quedan <strong>{formatMoney(summary.spendableRemaining)}</strong> en{' '}
-            {daysLeftInclusive} {daysLeftInclusive === 1 ? 'día' : 'días'}
+            {daysLeftInclusive} {daysLeftInclusive === 1 ? 'día' : 'días'} (incluye hoy)
             <button type="button" className="stat-edit-link" onClick={onGoToPlan}>
               Ajustar
             </button>
@@ -354,8 +368,7 @@ export const TodayTab: React.FC<TodayTabProps> = ({
       {!summary.isCycleFinished &&
         summary.spendableTotal > 0 &&
         summary.spendableRemaining > 0 &&
-        summary.weekDaysRemaining > 1 &&
-        !hideWeekCard && (
+        summary.weekDaysRemaining > 1 && (
         <div className="card week-card">
           <div className="card-header-row week-header">
             <div className="title-with-icon">
@@ -374,6 +387,10 @@ export const TodayTab: React.FC<TodayTabProps> = ({
                 {formatMoney(summary.availableThisWeek)}
               </span>
             </div>
+          </div>
+          <div className="week-hint">
+            {summary.weekDaysRemaining} días × {formatMoney(remainingDailyAverage)}/día ·
+            promedio de los días que quedan
           </div>
         </div>
       )}

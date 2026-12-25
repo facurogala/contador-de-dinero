@@ -1,5 +1,5 @@
 import React, { useMemo, useState } from 'react';
-import { Download } from 'lucide-react';
+import { Share } from 'lucide-react';
 import type { BudgetSummary, Movement } from '../types/finance';
 import { formatDateLabel, formatMoney, getCycleDayIndex } from '../lib/budget';
 import { exportMovementsCsv } from '../lib/export';
@@ -29,7 +29,7 @@ export const MovementsTab: React.FC<MovementsTabProps> = ({
     try {
       const result = await exportMovementsCsv(movements);
       if (result === 'shared') {
-        setExportMessage('CSV listo para compartir o guardar.');
+        setExportMessage('CSV listo para compartir en redes o guardar.');
       } else if (result === 'downloaded') {
         setExportMessage('CSV descargado.');
       }
@@ -191,13 +191,13 @@ export const MovementsTab: React.FC<MovementsTabProps> = ({
       <div className="card export-card">
         <div className="card-header-row">
           <div className="title-with-icon">
-            <Download size={18} className="icon-green" />
-            <h3 className="section-title">Exportar a Excel</h3>
+            <Share size={18} className="icon-green" />
+            <h3 className="section-title">Exportar para redes</h3>
           </div>
         </div>
         <p className="card-subtitle">
-          Descargá un CSV con totales por año, mes, semana y día, más el detalle de cada
-          movimiento.
+          Compartí un CSV con totales por año, mes, semana y día, más el detalle de cada
+          movimiento (WhatsApp, redes, Excel o Drive).
         </p>
         <button
           type="button"
@@ -205,8 +205,8 @@ export const MovementsTab: React.FC<MovementsTabProps> = ({
           onClick={handleExport}
           disabled={exporting || movements.length === 0}
         >
-          <Download size={18} />
-          {exporting ? 'Generando CSV…' : 'Exportar CSV'}
+          <Share size={18} />
+          {exporting ? 'Generando CSV…' : 'Compartir CSV'}
         </button>
         {exportMessage && <div className="export-feedback">{exportMessage}</div>}
         {movements.length === 0 && (

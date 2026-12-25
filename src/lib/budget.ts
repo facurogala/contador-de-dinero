@@ -230,29 +230,25 @@ export function calculateBudgetSummary(
   const expensesBeforeToday = totalExpenses - todayExpenses;
   const remainingDaysIncludingToday = Math.max(1, totalDays - daysElapsed + 1);
   const overspendMode = config.overspendMode ?? 'adjustDaily';
-  // Today's income does not raise today's cap: it first covers today's spending
-  // and the rest is prorated over the remaining days.
-  const spendableBeforeTodayIncome = spendableTotal - todayIncome;
-  const baseDailyAllowance =
-    totalDays > 0 ? spendableBeforeTodayIncome / totalDays : 0;
-  const budgetBeforeToday = spendableBeforeTodayIncome - expensesBeforeToday;
+  // All the money the user has counts from today on: the cap is what is left
+  // spread over the days left, so income received today raises today's cap too.
+  const baseDailyAllowance = totalDays > 0 ? spendableTotal / totalDays : 0;
+  const budgetBeforeToday = spendableTotal - expensesBeforeToday;
   const proratedDailyAllowance =
     budgetBeforeToday > 0 ? budgetBeforeToday / remainingDaysIncludingToday : 0;
 
-  // How far ahead/behind the original daily plan the user is, for guidance messages.
+  // How far ahead/behind the flat daily plan the user is, for guidance messages.
   const carryOverFromPreviousDays =
     (daysElapsed - 1) * baseDailyAllowance - expensesBeforeToday;
-  const incomeSurplusToday = Math.max(0, todayIncome - todayExpenses);
-  const futureBaseDailyAllowance =
-    baseDailyAllowance +
-    (daysRemaining > 0 ? incomeSurplusToday / daysRemaining : 0);
+  // Tomorrow's plan is the same flat allowance: today's income already raised it,
+  // so there is no extra surplus left to spread over the remaining days.
+  const futureBaseDailyAllowance = baseDailyAllowance;
 
   const weekDaysRemaining = Math.max(
     1,
     Math.min(DAYS_PER_WEEK, daysRemaining + 1)
   );
   const weekEndDate = addDaysToDateString(today, weekDaysRemaining - 1);
-  const netExpensesToday = Math.max(0, todayExpenses - todayIncome);
 
   let dailyBaseAllowance: number;
   let todayStartingAllowance: number;
@@ -269,11 +265,16 @@ export function calculateBudgetSummary(
     // pause spending until the daily allowances recover it.
     const blockStartingAllowance =
       baseDailyAllowance + carryOverFromPreviousDays;
-    const rawAvailableToday = blockStartingAllowance - netExpensesToday;
+    // Every peso spent today counts against the day, same as in adjust mode.
+    const rawAvailableToday = blockStartingAllowance - todayExpenses;
 
     dailyBaseAllowance = Math.max(0, blockStartingAllowance);
     todayStartingAllowance = dailyBaseAllowance;
-    availableToday = Math.max(0, rawAvailableToday);
+    // Never offer more than the money left before touching the savings goal.
+    availableToday = Math.max(
+      0,
+      Math.min(rawAvailableToday, spendableRemaining)
+    );
     isBlocked = rawAvailableToday < 0;
     blockedDays =
       isBlocked && futureBaseDailyAllowance > 0
@@ -284,8 +285,6 @@ export function calculateBudgetSummary(
       rawAvailableToday + futureBaseDailyAllowance
     );
     futureDailyAllowance = futureBaseDailyAllowance;
-    availableThisWeek =
-      availableToday + (weekDaysRemaining - 1) * futureBaseDailyAllowance;
     // Blocking protects the savings goal: you simply stop spending.
     projectedSavings =
       spendableRemaining >= 0 ? config.savingsGoal : currentBalance;
@@ -293,7 +292,8 @@ export function calculateBudgetSummary(
     // Adjust mode: spread the excess and lower the cap of the remaining days.
     dailyBaseAllowance = proratedDailyAllowance;
     todayStartingAllowance = dailyBaseAllowance;
-    availableToday = dailyBaseAllowance - netExpensesToday;
+    // Spending always lowers the day; income already raised the allowance.
+    availableToday = dailyBaseAllowance - todayExpenses;
     const todayWindowAllowance = Math.max(0, availableToday);
     isBlocked = false;
     blockedDays = 0;
@@ -303,14 +303,19 @@ export function calculateBudgetSummary(
       daysRemaining > 0
         ? Math.max(0, (spendableRemaining - todayWindowAllowance) / daysRemaining)
         : 0;
-    availableThisWeek = Math.min(
-      Math.max(0, spendableRemaining),
-      todayWindowAllowance + (weekDaysRemaining - 1) * futureDailyAllowance
-    );
     const plannedFutureSpending =
       todayWindowAllowance + daysRemaining * futureDailyAllowance;
     projectedSavings = currentBalance - plannedFutureSpending;
   }
+
+  // The weekly cap is the same in both modes: the money left spread evenly
+  // over the days left, times the days covered by the weekly window.
+  const weeklyShare =
+    Math.max(0, spendableRemaining) / remainingDaysIncludingToday;
+  availableThisWeek = Math.min(
+    Math.max(0, spendableRemaining),
+    weeklyShare * weekDaysRemaining
+  );
 
   const projectedSavingsShortfall = Math.max(
     0,

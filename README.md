@@ -9,7 +9,7 @@ App móvil para Android e iOS (Capacitor + React) que lleva el control de pagos 
 - **Gastos en 3 tipos**: comunes, **hormiga** (café, kiosco) y **grandes** (compras importantes). Se resumen por separado y se clasifican solos según el monto: por defecto hasta $10.000 es hormiga, desde $50.000 es grande y el resto común. Los umbrales se personalizan en Meta y Simulador, y al anotar un gasto se pueden cambiar a mano.
 - **Tope diario automático**:  
   `(plata que queda antes de hoy) ÷ (días que quedan incluyendo hoy)`. Se recalcula cada día, así que si gastás de más el exceso se reparte entre los días restantes.
-- **Ingresos del mismo día**: primero cubren el gasto de hoy (hasta completar el tope del día) y el resto se prorratea entre los días que quedan. No inflan el tope de hoy.
+- **Ingresos del mismo día**: suben el tope de hoy y el promedio de los días que quedan. Cada gasto baja el número del día por su monto completo, aunque tengas un pago mayor ese día.
 - **Tope semanal automático**: lo que queda hoy + los próximos días al ritmo prorrateado. Si al ciclo le quedan menos de 7 días, la tarjeta "Tu semana" muestra solo los días que quedan.
 - **Carga rápida tipo chat**: escribís `40k`, tocás Enter, después `kiosko` y Enter. El botón Guardar queda siempre visible arriba del teclado.
 - **Días restantes ajustables**: una vez creada la meta podés cambiar cuántos días faltan (incluyendo hoy) y el tope diario se recalcula solo.

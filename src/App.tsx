@@ -181,11 +181,6 @@ export const App: React.FC = () => {
         overspendMode: mode,
       },
     }));
-    showSnackbar(
-      mode === 'keepDaily'
-        ? 'Modo bloquear gasto activado'
-        : 'Modo bajar el tope activado'
-    );
   };
 
   const handleUpdateSavingsGoal = (goal: number) => {
@@ -311,6 +306,22 @@ export const App: React.FC = () => {
         </button>
       </header>
 
+      {/* Classic Android Snackbar, shown right under the title */}
+      {snackbar && (
+        <div className="snackbar" role="status">
+          <span>{snackbar.message}</span>
+          {snackbar.undoMovement && (
+            <button
+              type="button"
+              className="snackbar-action"
+              onClick={handleUndoDelete}
+            >
+              DESHACER
+            </button>
+          )}
+        </div>
+      )}
+
       {/* Scrollable Body */}
       <main className="main-scroll">
         {activeTab === 'today' && (
@@ -361,22 +372,6 @@ export const App: React.FC = () => {
         >
           <Plus size={26} />
         </button>
-      )}
-
-      {/* Classic Android Snackbar */}
-      {snackbar && (
-        <div className="snackbar" role="status">
-          <span>{snackbar.message}</span>
-          {snackbar.undoMovement && (
-            <button
-              type="button"
-              className="snackbar-action"
-              onClick={handleUndoDelete}
-            >
-              DESHACER
-            </button>
-          )}
-        </div>
       )}
 
       {/* Classic Android Bottom Navigation Bar */}
