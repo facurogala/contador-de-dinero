@@ -1,4 +1,4 @@
-// Landing de Contador de Dinero: revela secciones al hacer scroll y pone el año del pie.
+// Landing de Morlaco: revela secciones al hacer scroll y pone el año del pie.
 const yearEl = document.getElementById('year');
 if (yearEl) yearEl.textContent = String(new Date().getFullYear());
 

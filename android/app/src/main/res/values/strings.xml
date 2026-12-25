@@ -1,7 +1,7 @@
 <?xml version='1.0' encoding='utf-8'?>
 <resources>
-    <string name="app_name">Contador de Dinero</string>
-    <string name="title_activity_main">Contador de Dinero</string>
+    <string name="app_name">Morlaco</string>
+    <string name="title_activity_main">Morlaco</string>
     <string name="package_name">com.contadordinero.app</string>
     <string name="custom_url_scheme">com.contadordinero.app</string>
     <string name="widget_title">HOY PODÉS GASTAR</string>

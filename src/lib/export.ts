@@ -324,7 +324,7 @@ export async function exportMovementsCsv(
         encoding: Encoding.UTF8,
       });
       await Share.share({
-        title: 'Contador de Dinero - CSV',
+        title: 'Morlaco - CSV',
         dialogTitle: 'Exportar CSV para Excel',
         files: [file.uri],
       });

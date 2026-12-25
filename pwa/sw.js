@@ -1,4 +1,4 @@
-/* Service worker de Contador de Dinero.
+/* Service worker de Morlaco.
  * Generado por Vite a partir de pwa/sw.js: no editar dist/sw.js a mano.
  */
 const CACHE_NAME = 'contador-dinero-__BUILD_ID__';

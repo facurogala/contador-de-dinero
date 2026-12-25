@@ -2,7 +2,7 @@ import type { CapacitorConfig } from '@capacitor/cli';
 
 const config: CapacitorConfig = {
   appId: 'com.contadordinero.app',
-  appName: 'Contador de Dinero',
+  appName: 'Morlaco',
   webDir: 'dist',
   plugins: {
     StatusBar: {

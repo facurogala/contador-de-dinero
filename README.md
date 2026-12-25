@@ -1,4 +1,4 @@
-# Contador de Dinero
+# Morlaco
 
 App móvil para Android e iOS (Capacitor + React) que lleva el control de pagos recibidos, gastos y ahorro, con un **tope diario que se ajusta solo** según lo que gastás.
 
@@ -33,7 +33,7 @@ App móvil para Android e iOS (Capacitor + React) que lleva el control de pagos 
 
 La app incluye un widget compacto de una sola fila que muestra **cuánto podés gastar hoy**.
 
-Para agregarlo: mantené presionada una zona vacía del escritorio → **Widgets** → **Contador de Dinero** → arrastrá el widget.
+Para agregarlo: mantené presionada una zona vacía del escritorio → **Widgets** → **Morlaco** → arrastrá el widget.
 
 Se actualiza automáticamente cada vez que abrís la app o anotás un pago/gasto. Si todavía no abriste la app después de instalarlo, muestra “Abrí la app para calcular”.
 

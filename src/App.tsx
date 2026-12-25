@@ -288,7 +288,7 @@ export const App: React.FC = () => {
       {/* Classic Android Material Top AppBar */}
       <header className="top-appbar">
         <div className="appbar-left">
-          <span className="appbar-title">Contador de Dinero</span>
+          <span className="appbar-title">Morlaco</span>
           {activeTab !== 'today' && (
             <span className="appbar-subtitle">
               Saldo: {formatMoney(summary.currentBalance)}

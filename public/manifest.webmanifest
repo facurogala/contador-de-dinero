@@ -1,6 +1,6 @@
 {
-  "name": "Contador de Dinero",
-  "short_name": "Contador",
+  "name": "Morlaco",
+  "short_name": "Morlaco",
   "description": "Contador de dinero simple con tope diario dinámico, ingresos por origen, gastos hormiga y meta de ahorro.",
   "lang": "es",
   "dir": "ltr",
