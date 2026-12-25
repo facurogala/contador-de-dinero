@@ -11,6 +11,8 @@ import {
   PartyPopper,
   Info,
   CalendarDays,
+  Activity,
+  PieChart,
 } from 'lucide-react';
 import type {
   BudgetSummary,
@@ -71,6 +73,41 @@ export const TodayTab: React.FC<TodayTabProps> = ({
 
   const showOnboardingCard =
     !hasConfigured && summary.totalCapital === 0 && summary.totalExpenses === 0;
+
+  const clampPct = (n: number) => Math.min(100, Math.max(0, n));
+  const daysProgressPct =
+    summary.totalDays > 0 ? clampPct((summary.daysElapsed / summary.totalDays) * 100) : 0;
+  const goalProgressPct =
+    summary.savingsGoal > 0 ? clampPct((summary.currentBalance / summary.savingsGoal) * 100) : 0;
+  const expenseBreakdown = [
+    {
+      key: 'hormiga',
+      label: 'Hormiga',
+      value: summary.hormigaExpenses,
+      pct:
+        summary.totalExpenses > 0
+          ? clampPct((summary.hormigaExpenses / summary.totalExpenses) * 100)
+          : 0,
+    },
+    {
+      key: 'normal',
+      label: 'Normal',
+      value: summary.normalExpenses,
+      pct:
+        summary.totalExpenses > 0
+          ? clampPct((summary.normalExpenses / summary.totalExpenses) * 100)
+          : 0,
+    },
+    {
+      key: 'grande',
+      label: 'Grande',
+      value: summary.grandeExpenses,
+      pct:
+        summary.totalExpenses > 0
+          ? clampPct((summary.grandeExpenses / summary.totalExpenses) * 100)
+          : 0,
+    },
+  ];
 
   const goalMet = summary.currentBalance >= summary.savingsGoal;
   const goalGap = Math.max(0, summary.savingsGoal - summary.currentBalance);
@@ -478,6 +515,120 @@ export const TodayTab: React.FC<TodayTabProps> = ({
           )}
         </div>
       </div>
+
+      {!showOnboardingCard && (
+        <>
+          <div className="card glass-panel rings-card">
+            <div className="card-header-row">
+              <div className="title-with-icon">
+                <Activity size={18} className="icon-green" />
+                <h3 className="section-title">Tu ciclo en números</h3>
+              </div>
+              <span className="muted-count">Día {summary.daysElapsed}</span>
+            </div>
+
+            <div className="ring-grid">
+              {[
+                {
+                  key: 'days',
+                  label: 'Día',
+                  display: `${Math.round(daysProgressPct)}%`,
+                  pct: daysProgressPct,
+                  tone: 'cyan',
+                },
+                {
+                  key: 'spent',
+                  label: 'Gastado',
+                  display: `${Math.round(spendableUsedRatio)}%`,
+                  pct: spendableUsedRatio,
+                  tone:
+                    spendableUsedRatio >= 100
+                      ? 'red'
+                      : spendableUsedRatio >= 80
+                        ? 'amber'
+                        : 'green',
+                },
+                {
+                  key: 'goal',
+                  label: 'Meta',
+                  display: `${Math.round(goalProgressPct)}%`,
+                  pct: goalProgressPct,
+                  tone: 'violet',
+                },
+              ].map((ring) => {
+                const radius = 42;
+                const circumference = 2 * Math.PI * radius;
+                const dashOffset = circumference * (1 - ring.pct / 100);
+                return (
+                  <div className="ring-item" key={ring.key}>
+                    <div
+                      className={`ring-gauge tone-${ring.tone}`}
+                      role="img"
+                      aria-label={`${ring.label}: ${Math.round(ring.pct)}%`}
+                    >
+                      <svg viewBox="0 0 100 100" aria-hidden="true">
+                        <circle className="ring-track" cx="50" cy="50" r={radius} />
+                        <circle
+                          className="ring-progress"
+                          cx="50"
+                          cy="50"
+                          r={radius}
+                          strokeDasharray={circumference}
+                          strokeDashoffset={dashOffset}
+                        />
+                      </svg>
+                      <span className="ring-value">{ring.display}</span>
+                    </div>
+                    <span className="ring-label">{ring.label}</span>
+                  </div>
+                );
+              })}
+            </div>
+
+            <div className="ring-legend">
+              <span><i className="legend-dot cyan" /> Avance del ciclo</span>
+              <span><i className="legend-dot green" /> Presupuesto usado</span>
+              <span><i className="legend-dot violet" /> Meta de ahorro</span>
+            </div>
+          </div>
+
+          <div className="card glass-panel dist-card">
+            <div className="card-header-row">
+              <div className="title-with-icon">
+                <PieChart size={18} className="icon-green" />
+                <h3 className="section-title">Composición de gastos</h3>
+              </div>
+              <span className="muted-count">{formatMoney(summary.totalExpenses)}</span>
+            </div>
+
+            <div className="dist-list">
+              {expenseBreakdown.map((row) => (
+                <div className="dist-row" key={row.key}>
+                  <div className="dist-row-head">
+                    <span className={`dist-name tone-${row.key}`}>{row.label}</span>
+                    <span className="dist-amount">
+                      {formatMoney(row.value)}
+                      <em>{Math.round(row.pct)}%</em>
+                    </span>
+                  </div>
+                  <div className="dist-track">
+                    <div
+                      className={`dist-fill tone-${row.key}`}
+                      style={{ width: `${row.pct}%` }}
+                    />
+                  </div>
+                </div>
+              ))}
+            </div>
+
+            {summary.totalExpenses === 0 && (
+              <p className="card-subtitle dist-empty">
+                Todavía no hay gastos este ciclo. Cuando anotes, acá ves cómo se reparte.
+              </p>
+            )}
+          </div>
+        </>
+      )}
 
       {/* Today's / Recent Movements */}
       <div className="card">
