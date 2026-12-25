@@ -302,53 +302,12 @@ function downloadOnWeb(filename: string, csv: string): void {
   setTimeout(() => URL.revokeObjectURL(url), 1500);
 }
 
-function isCancelError(error: unknown): boolean {
-  if (error instanceof DOMException && error.name === 'AbortError') return true;
-  const message = error instanceof Error ? error.message : String(error);
-  return /cancel/i.test(message);
-}
-
-/**
- * On supported browsers (Android Chrome, iOS Safari, etc.) opens the native
- * share sheet so the CSV can go straight to WhatsApp, social apps, mail or
- * Drive. Returns false when the Web Share API is not available for files.
- */
-async function shareOnWeb(
-  filename: string,
-  csv: string
-): Promise<'shared' | 'cancelled' | 'unsupported'> {
-  if (typeof navigator === 'undefined' || typeof navigator.share !== 'function') {
-    return 'unsupported';
-  }
-  try {
-    const file = new File(['\uFEFF' + csv], filename, {
-      type: 'text/csv;charset=utf-8',
-    });
-    if (
-      typeof navigator.canShare !== 'function' ||
-      !navigator.canShare({ files: [file] })
-    ) {
-      return 'unsupported';
-    }
-    await navigator.share({
-      title: 'Contador de Dinero - CSV',
-      text: 'Movimientos y resumen de Contador de Dinero',
-      files: [file],
-    });
-    return 'shared';
-  } catch (error) {
-    if (isCancelError(error)) return 'cancelled';
-    return 'unsupported';
-  }
-}
-
 export type ExportResult = 'shared' | 'downloaded' | 'cancelled';
 
 /**
- * Exports all movements as a CSV file. On Android/iOS it writes the file to
- * the cache and opens the system share sheet (redes, WhatsApp, Excel, Drive);
- * on the web/PWA it uses the Web Share API when available and falls back to a
- * direct download otherwise.
+ * Exports all movements as a CSV file. On Android it writes the file to the
+ * cache and opens the system share sheet (so it can be sent to Excel/Drive);
+ * on web it downloads the file directly.
  */
 export async function exportMovementsCsv(
   movements: Movement[]
@@ -366,21 +325,17 @@ export async function exportMovementsCsv(
       });
       await Share.share({
         title: 'Contador de Dinero - CSV',
-        dialogTitle: 'Compartir CSV en redes o guardar',
+        dialogTitle: 'Exportar CSV para Excel',
         files: [file.uri],
       });
       return 'shared';
     } catch (error) {
-      if (isCancelError(error)) return 'cancelled';
+      const message = error instanceof Error ? error.message : String(error);
+      if (/cancel/i.test(message)) return 'cancelled';
       // If sharing is not available, try the browser download as a fallback.
       downloadOnWeb(filename, csv);
       return 'downloaded';
     }
-  }
-
-  const webResult = await shareOnWeb(filename, csv);
-  if (webResult === 'shared' || webResult === 'cancelled') {
-    return webResult;
   }
 
   downloadOnWeb(filename, csv);
