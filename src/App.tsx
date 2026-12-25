@@ -262,7 +262,7 @@ export const App: React.FC = () => {
         cycleDays: 20,
         currencySymbol: '$',
         overspendMode: 'adjustDaily',
-        smallExpenseMax: 10_000,
+        smallExpenseMax: 15_000,
         largeExpenseMin: 50_000,
       },
       movements: [],

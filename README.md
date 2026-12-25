@@ -6,7 +6,7 @@ App móvil para Android e iOS (Capacitor + React) que lleva el control de pagos 
 
 - **Pagos recibidos con origen**: sueldo, cliente, venta, transferencia, efectivo, changa u origen personalizado. Podés agregar un detalle libre (ej: "PRG Coaching Francisco") que se muestra abajo del origen en la lista. Los totales por origen se ven en Movimientos.
 - **Categorías de ingresos con precio fijo**: desde Meta y Simulador creás servicios como "Asesoría PRG Coaching · 72.000" y al anotar un pago se completa el monto solo.
-- **Gastos en 3 tipos**: comunes, **hormiga** (café, kiosco) y **grandes** (compras importantes). Se resumen por separado y se clasifican solos según el monto: por defecto hasta $10.000 es hormiga, desde $50.000 es grande y el resto común. Los umbrales se personalizan en Meta y Simulador, y al anotar un gasto se pueden cambiar a mano.
+- **Gastos en 3 tipos**: comunes, **hormiga** (café, kiosco) y **grandes** (compras importantes). Se resumen por separado y se clasifican solos según el monto: por defecto hasta $15.000 es hormiga, desde $50.000 es grande y el resto común. Los umbrales se personalizan en Meta y Simulador, y al anotar un gasto se pueden cambiar a mano.
 - **Tope diario automático**:  
   `(plata que queda antes de hoy) ÷ (días que quedan incluyendo hoy)`. Se recalcula cada día, así que si gastás de más el exceso se reparte entre los días restantes.
 - **Ingresos del mismo día**: suben el tope de hoy y el promedio de los días que quedan. Cada gasto baja el número del día por su monto completo, aunque tengas un pago mayor ese día.

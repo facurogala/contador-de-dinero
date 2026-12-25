@@ -60,7 +60,7 @@ export const PlanTab: React.FC<PlanTabProps> = ({
   const [startDate, setStartDate] = useState(config.cycleStartDate);
   const overspendMode: OverspendMode = config.overspendMode ?? 'adjustDaily';
   const [smallMaxStr, setSmallMaxStr] = useState(
-    String(config.smallExpenseMax ?? 10_000)
+    String(config.smallExpenseMax ?? 15_000)
   );
   const [largeMinStr, setLargeMinStr] = useState(
     String(config.largeExpenseMin ?? 50_000)
@@ -84,7 +84,7 @@ export const PlanTab: React.FC<PlanTabProps> = ({
       String(getRemainingDaysInclusive(config.cycleStartDate, config.cycleDays, today))
     );
     setStartDate(config.cycleStartDate);
-    setSmallMaxStr(String(config.smallExpenseMax ?? 10_000));
+    setSmallMaxStr(String(config.smallExpenseMax ?? 15_000));
     setLargeMinStr(String(config.largeExpenseMin ?? 50_000));
     // Deliberately ignores overspendMode and savingsGoal so changing them
     // never wipes unsaved edits in the rest of the budget form.
@@ -142,7 +142,7 @@ export const PlanTab: React.FC<PlanTabProps> = ({
       nextConfig.initialBalance !== config.initialBalance ||
       nextConfig.cycleStartDate !== config.cycleStartDate ||
       nextConfig.cycleDays !== config.cycleDays ||
-      nextConfig.smallExpenseMax !== (config.smallExpenseMax ?? 10_000) ||
+      nextConfig.smallExpenseMax !== (config.smallExpenseMax ?? 15_000) ||
       nextConfig.largeExpenseMin !== (config.largeExpenseMin ?? 50_000);
 
     if (!hasChanges) {
@@ -411,7 +411,7 @@ export const PlanTab: React.FC<PlanTabProps> = ({
                 inputMode="numeric"
                 pattern="[0-9.]*"
                 className="text-input"
-                placeholder="10.000"
+                placeholder="15.000"
                 value={formatAmountInput(smallMaxStr)}
                 onChange={(e) => setSmallMaxStr(e.target.value.replace(/[^\d]/g, ''))}
               />

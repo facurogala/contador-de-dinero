@@ -267,8 +267,9 @@ describe('adding and removing money', () => {
       '2026-12-13'
     );
 
-    // Every peso spent today lowers the day: 300k spent against a 63.6k share.
-    expect(summary.availableToday).toBeCloseTo(-236_363.6364, 3);
+    // Today's cap 63.6k is refunded by the 200k received (only the part spent inside
+    // the cap comes back): 63.6k - 300k + 63.6k = -172.7k. The rest is not refunded.
+    expect(summary.availableToday).toBeCloseTo(-178_512.3967, 3);
     expect(summary.tomorrowAllowanceIfZeroToday).toBe(40_000);
     // 400k left over the 10 days after today; today contributes 0 more.
     expect(summary.availableThisWeek).toBeCloseTo(254_545.4545, 3);
@@ -307,9 +308,9 @@ describe('adding and removing money', () => {
 
     const summary = calculateBudgetSummary(config, movements, '2026-12-12');
     expect(summary.baseDailyAllowance).toBeCloseTo(21_033.3333, 3);
-    expect(summary.dailyBaseAllowance).toBeCloseTo(21_033.3333, 3);
-    // The 11k expense lowers the day; the income already raised the cap.
-    expect(summary.availableToday).toBeCloseTo(10_033.3333, 3);
+    expect(summary.dailyBaseAllowance).toBeCloseTo(20_666.6667, 3);
+    // The 11k spent is refunded by the 31k received the same day: the day stays at its share.
+    expect(summary.availableToday).toBeCloseTo(20_666.6667, 3);
     // The 20k surplus is spread over the 29 days left.
     expect(summary.availableThisWeek).toBeCloseTo(144_666.6667, 3);
     expect(summary.tomorrowAllowanceIfZeroToday).toBeCloseTo(21_379.3103, 3);
@@ -380,23 +381,23 @@ describe('overspend modes', () => {
     expenseKind: 'grande',
   };
 
-  it('keepDaily blocks spending when the big expense leaves a deficit', () => {
+  it('keepDaily blocks spending when the big expense goes above the even daily cap', () => {
     const summary = calculateBudgetSummary(keepConfig, [bigExpense], '2026-12-13');
 
     expect(summary.baseDailyAllowance).toBe(25_000);
-    expect(summary.dailyBaseAllowance).toBe(250_000);
+    expect(summary.dailyBaseAllowance).toBeCloseTo(45_454.5455, 3);
     expect(summary.availableToday).toBe(0);
     expect(summary.isBlocked).toBe(true);
-    expect(summary.blockedDays).toBe(6);
+    expect(summary.blockedDays).toBe(8);
     expect(summary.tomorrowAllowanceIfZeroToday).toBe(0);
-    expect(summary.futureDailyAllowance).toBe(25_000);
+    expect(summary.futureDailyAllowance).toBe(10_000);
     expect(summary.availableThisWeek).toBeCloseTo(63_636.3636, 3);
     expect(summary.spendableRemaining).toBe(100_000);
     expect(summary.projectedSavings).toBe(500_000);
     expect(summary.projectedSavingsShortfall).toBe(0);
   });
 
-  it('keepDaily allows spending accumulated savings when they cover the expense', () => {
+  it('keepDaily blocks a spend above the even cap instead of borrowing savings from other days', () => {
     const expense: Movement = {
       ...bigExpense,
       id: 'exp-small',
@@ -404,17 +405,17 @@ describe('overspend modes', () => {
     };
     const summary = calculateBudgetSummary(keepConfig, [expense], '2026-12-13');
 
-    expect(summary.dailyBaseAllowance).toBe(250_000);
-    expect(summary.availableToday).toBe(150_000);
-    expect(summary.isBlocked).toBe(false);
-    expect(summary.blockedDays).toBe(0);
-    expect(summary.tomorrowAllowanceIfZeroToday).toBe(175_000);
+    expect(summary.dailyBaseAllowance).toBeCloseTo(45_454.5455, 3);
+    expect(summary.availableToday).toBe(0);
+    expect(summary.isBlocked).toBe(true);
+    expect(summary.blockedDays).toBe(2);
+    expect(summary.tomorrowAllowanceIfZeroToday).toBe(0);
     expect(summary.availableThisWeek).toBeCloseTo(254_545.4545, 3);
     expect(summary.projectedSavings).toBe(500_000);
     expect(summary.projectedSavingsShortfall).toBe(0);
   });
 
-  it('keepDaily blocks until the daily allowances recover the deficit', () => {
+  it('keepDaily spreads what is left evenly and does not block while under the cap', () => {
     const movements: Movement[] = [
       {
         id: 'd1',
@@ -441,12 +442,13 @@ describe('overspend modes', () => {
     };
     const summary = calculateBudgetSummary(day3Config, movements, '2026-12-14');
 
-    expect(summary.isBlocked).toBe(true);
-    expect(summary.availableToday).toBe(0);
-    expect(summary.blockedDays).toBe(2);
-    expect(summary.dailyBaseAllowance).toBe(0);
-    expect(summary.tomorrowAllowanceIfZeroToday).toBe(0);
-    expect(summary.futureDailyAllowance).toBe(25_000);
+    // 391.400 left spread over the 18 days including today.
+    expect(summary.isBlocked).toBe(false);
+    expect(summary.blockedDays).toBe(0);
+    expect(summary.dailyBaseAllowance).toBeCloseTo(21_744.4444, 3);
+    expect(summary.availableToday).toBeCloseTo(21_744.4444, 3);
+    expect(summary.tomorrowAllowanceIfZeroToday).toBeCloseTo(43_488.8889, 3);
+    expect(summary.futureDailyAllowance).toBeCloseTo(21_744.4444, 3);
     expect(summary.projectedSavings).toBe(500_000);
   });
 
@@ -484,10 +486,34 @@ describe('overspend modes', () => {
 
     const summary = calculateBudgetSummary(config, movements, '2026-12-13');
     expect(summary.spendableRemaining).toBe(100_000);
-    // 400k spent against a 250k accumulated allowance: blocked, even though
-    // the 1M payment arrived the same day.
+    // Only the part of the 400k spent inside today's even share (500k over 11 days,
+    // 45.5k) is refunded. The remaining 354.5k over the cap is not, so today is blocked.
     expect(summary.availableToday).toBe(0);
     expect(summary.isBlocked).toBe(true);
+  });
+});
+
+describe('same-day refund', () => {
+  it('refills today\'s cap with the refunded spending and spreads only what is left', () => {
+    const config: BudgetConfig = {
+      initialBalance: 100_000,
+      savingsGoal: 0,
+      cycleStartDate: '2026-12-25',
+      cycleDays: 4,
+      currencySymbol: '$',
+      overspendMode: 'adjustDaily',
+      smallExpenseMax: 10_000,
+      largeExpenseMin: 50_000,
+    };
+    const movements: Movement[] = [
+      { id: 'exp', type: 'expense', amount: 25_000, date: '2026-12-25', createdAt: 1, sourceOrCategory: 'Almuerzo', expenseKind: 'normal' },
+      { id: 'inc', type: 'income', amount: 27_000, date: '2026-12-25', createdAt: 2, sourceOrCategory: 'Cliente' },
+    ];
+
+    const summary = calculateBudgetSummary(config, movements, '2026-12-25');
+    // 102k left after the spending is spread over the 4 days, today included.
+    expect(summary.availableToday).toBeCloseTo(25_500, 3);
+    expect(summary.isBlocked).toBe(false);
   });
 });
 

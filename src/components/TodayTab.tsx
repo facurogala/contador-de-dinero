@@ -120,10 +120,8 @@ export const TodayTab: React.FC<TodayTabProps> = ({
     Math.max(0, summary.spendableRemaining) / daysLeftInclusive;
   const originalDailyAllowance = summary.baseDailyAllowance;
   const dailyRateAdjustment = summary.carryOverFromPreviousDays / daysLeftInclusive;
-  const incomeUsedToday = Math.min(summary.todayIncome, summary.todayExpenses);
-  const incomeSurplusToday = Math.max(0, summary.todayIncome - summary.todayExpenses);
-  const incomePerFutureDay =
-    summary.daysRemaining > 0 ? incomeSurplusToday / summary.daysRemaining : 0;
+  // Today gets its share of the income (spread over today and the days left); the rest goes to the days after.
+  const todayIncomeShare = summary.todayIncome / (summary.daysRemaining + 1);
   const isRecoveringToday =
     summary.overspendMode === 'keepDaily' &&
     summary.carryOverFromPreviousDays < 0 &&
@@ -273,20 +271,7 @@ export const TodayTab: React.FC<TodayTabProps> = ({
                     restante {formatMoney(remainingDailyAverage)}/día.
                   </span>
                 </div>
-              ) : (
-                !isBlockedToday &&
-                summary.carryOverFromPreviousDays >= 500 && (
-                  <div className="hero-rate-note is-positive">
-                    <span>
-                      Incluye{' '}
-                      <strong>
-                        {formatMoney(summary.carryOverFromPreviousDays)}
-                      </strong>{' '}
-                      acumulados de días sin gastar.
-                    </span>
-                  </div>
-                )
-              )
+              ) : null
             ) : (
               summary.dailyBaseAllowance > 0 &&
               summary.availableToday >= 0 &&
@@ -336,21 +321,11 @@ export const TodayTab: React.FC<TodayTabProps> = ({
               Ingreso de hoy: <strong>+{formatMoney(summary.todayIncome)}</strong>
               {summary.daysRemaining === 0 ? (
                 <> · queda como saldo del ciclo.</>
-              ) : incomeSurplusToday > 0 ? (
-                <>
-                  {' '}·{' '}
-                  {incomeUsedToday > 0
-                    ? `cubre ${formatMoney(incomeUsedToday)} de hoy y `
-                    : ''}
-                  suma <strong>+{formatMoney(incomePerFutureDay)}/día</strong> en los{' '}
-                  {summary.daysRemaining} días restantes.
-                </>
               ) : (
                 <>
                   {' '}·{' '}
-                  {summary.todayIncome >= summary.todayExpenses
-                    ? 'cubre el gasto de hoy.'
-                    : 'cubre parte del gasto de hoy.'}
+                  <strong>+{formatMoney(todayIncomeShare)}</strong> a tu tope de hoy; el resto se reparte
+                  en los {summary.daysRemaining} días que quedan.
                 </>
               )}
             </span>
@@ -424,10 +399,6 @@ export const TodayTab: React.FC<TodayTabProps> = ({
                 {formatMoney(summary.availableThisWeek)}
               </span>
             </div>
-          </div>
-          <div className="week-hint">
-            {summary.weekDaysRemaining} días × {formatMoney(remainingDailyAverage)}/día ·
-            promedio de los días que quedan
           </div>
         </div>
       )}
@@ -508,11 +479,6 @@ export const TodayTab: React.FC<TodayTabProps> = ({
               style={{ width: `${Math.min(100, spendableUsedRatio)}%` }}
             />
           </div>
-          {summary.hormigaExpenses > 0 && (
-            <div className="hormiga-callout">
-              Gastos hormiga acumulados: <strong>{formatMoney(summary.hormigaExpenses)}</strong>
-            </div>
-          )}
         </div>
       </div>
 
@@ -524,7 +490,6 @@ export const TodayTab: React.FC<TodayTabProps> = ({
                 <Activity size={18} className="icon-green" />
                 <h3 className="section-title">Tu ciclo en números</h3>
               </div>
-              <span className="muted-count">Día {summary.daysElapsed}</span>
             </div>
 
             <div className="ring-grid">
@@ -583,12 +548,6 @@ export const TodayTab: React.FC<TodayTabProps> = ({
                   </div>
                 );
               })}
-            </div>
-
-            <div className="ring-legend">
-              <span><i className="legend-dot cyan" /> Avance del ciclo</span>
-              <span><i className="legend-dot green" /> Presupuesto usado</span>
-              <span><i className="legend-dot violet" /> Meta de ahorro</span>
             </div>
           </div>
 
