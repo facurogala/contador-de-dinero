@@ -19,7 +19,7 @@ App móvil para Android e iOS (Capacitor + React) que lleva el control de pagos 
 - **Exportar a Excel (CSV)**: desde Movimientos descargás un CSV con resumen por año, mes, semana ISO y día, más el detalle de cada movimiento. En Android abre el menú para compartirlo o guardarlo (Excel, Drive, etc.).
 - **Cierre de ciclo**: al terminar el período te muestra si cumpliste la meta y arranca un ciclo nuevo con la plata que quedó, sin borrar el historial.
 - **Montos con separador de miles**: al escribir ves `1.000.000` en vez de `1000000`.
-- **Estética oscura**: fondo negro grafito, tarjetas con bordes sutiles y acentos verde neón/cian.
+- **Estética verde oscuro**: base verde profunda con tarjetas de vidrio (glass), brillos neón y acentos de color por categoría (verde, cian, violeta, ámbar, rojo, naranja y azul).
 - **Todo local**: los datos se guardan en el celular (localStorage del WebView). No hay cuentas ni servidores.
 
 ## Ejemplo rápido
