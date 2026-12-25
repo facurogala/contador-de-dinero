@@ -1,0 +1,677 @@
+<!doctype html>
+<html lang="es">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+    <meta name="theme-color" content="#07130f" />
+    <title>Contador de Dinero — Sabé cuánto podés gastar hoy</title>
+    <meta
+      name="description"
+      content="Cargá tu plata y tu meta: la app calcula tu tope diario, lo ajusta solo cuando gastás o te entra plata y te avisa antes de que una compra te deje corto. Gratis, sin registro y funciona offline."
+    />
+    <meta property="og:type" content="website" />
+    <meta property="og:title" content="Contador de Dinero — Sabé cuánto podés gastar hoy" />
+    <meta
+      property="og:description"
+      content="Tu tope diario que se ajusta solo. Gastos hormiga, comunes y grandes, meta de ahorro y simulador de compra. Gratis y sin cuentas."
+    />
+    <meta property="og:image" content="https://facurogala.github.io/contador-de-dinero/landing/shots/hoy.webp" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <link rel="icon" type="image/png" href="./icon-192.png" />
+    <link rel="apple-touch-icon" href="./icon-192.png" />
+    <script>
+      document.documentElement.classList.add('js');
+    </script>
+    <link rel="stylesheet" href="./landing.css" />
+  </head>
+  <body>
+    <!-- Iconos -->
+    <svg class="svg-sprite" aria-hidden="true" focusable="false" width="0" height="0">
+      <defs>
+        <symbol id="i-spark" viewBox="0 0 24 24">
+          <path d="M12 3l1.9 4.8L19 9.7l-4.8 1.9L12 16.4l-1.9-4.8L5 9.7l4.8-1.9L12 3z" />
+          <path d="M19 15l.9 2.1L22 18l-2.1.9L19 21l-.9-2.1L16 18l2.1-.9L19 15z" />
+        </symbol>
+        <symbol id="i-check" viewBox="0 0 24 24">
+          <polyline points="20 6 9 17 4 12" />
+        </symbol>
+        <symbol id="i-arrow" viewBox="0 0 24 24">
+          <path d="M5 12h14" />
+          <polyline points="13 6 19 12 13 18" />
+        </symbol>
+        <symbol id="i-target" viewBox="0 0 24 24">
+          <circle cx="12" cy="12" r="10" />
+          <circle cx="12" cy="12" r="6" />
+          <circle cx="12" cy="12" r="2" />
+        </symbol>
+        <symbol id="i-layers" viewBox="0 0 24 24">
+          <polygon points="12 2 2 7 12 12 22 7 12 2" />
+          <polyline points="2 17 12 22 22 17" />
+          <polyline points="2 12 12 17 22 12" />
+        </symbol>
+        <symbol id="i-cart" viewBox="0 0 24 24">
+          <circle cx="9" cy="20" r="1.6" />
+          <circle cx="18" cy="20" r="1.6" />
+          <path d="M2.5 3h2.2l2.4 11.2a1.8 1.8 0 0 0 1.8 1.4h8.6a1.8 1.8 0 0 0 1.8-1.4L21 7H6" />
+        </symbol>
+        <symbol id="i-coin" viewBox="0 0 24 24">
+          <circle cx="12" cy="12" r="9" />
+          <path d="M14.8 9.2c-.5-.8-1.5-1.2-2.8-1.2-1.6 0-2.8.8-2.8 2 0 2.7 5.6 1.5 5.6 4.2 0 1.2-1.2 2-2.8 2-1.3 0-2.4-.5-2.9-1.4" />
+          <path d="M12 6v1.9M12 16.1V18" />
+        </symbol>
+        <symbol id="i-in" viewBox="0 0 24 24">
+          <path d="M17 7 7 17" />
+          <path d="M17 17H7V7" />
+        </symbol>
+        <symbol id="i-file" viewBox="0 0 24 24">
+          <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z" />
+          <polyline points="14 2 14 8 20 8" />
+          <path d="M8 13h2M8 17h2M14 13h2M14 17h2" />
+        </symbol>
+        <symbol id="i-shield" viewBox="0 0 24 24">
+          <path d="M12 22s8-3.6 8-10V5l-8-3-8 3v7c0 6.4 8 10 8 10z" />
+          <polyline points="9 12 11 14 15 10" />
+        </symbol>
+        <symbol id="i-phone" viewBox="0 0 24 24">
+          <rect x="6" y="2" width="12" height="20" rx="2.5" />
+          <path d="M12 18h.01" />
+        </symbol>
+        <symbol id="i-zap" viewBox="0 0 24 24">
+          <polygon points="13 2 4 14 11 14 11 22 20 10 13 10 13 2" />
+        </symbol>
+        <symbol id="i-calendar" viewBox="0 0 24 24">
+          <rect x="3" y="5" width="18" height="16" rx="2" />
+          <path d="M16 3v4M8 3v4M3 10h18" />
+        </symbol>
+        <symbol id="i-chart" viewBox="0 0 24 24">
+          <path d="M4 20V10M10 20V4M16 20v-7M22 20H2" />
+        </symbol>
+        <symbol id="i-offline" viewBox="0 0 24 24">
+          <path d="M2 2l20 20" />
+          <path d="M8.5 16.5a5 5 0 0 1 7 0" />
+          <path d="M5 12.9a10 10 0 0 1 4-2.4" />
+          <path d="M19 12.9a10 10 0 0 0-2.5-1.9" />
+          <path d="M2 8.8a15 15 0 0 1 4.7-2.9" />
+          <path d="M22 8.8a15 15 0 0 0-11.6-3.4" />
+          <circle cx="12" cy="20" r=".8" fill="currentColor" stroke="none" />
+        </symbol>
+        <symbol id="i-wallet" viewBox="0 0 24 24">
+          <path d="M20 7V5a2 2 0 0 0-2-2H5a2 2 0 0 0 0 4h15a1 1 0 0 1 1 1v4h-3a2 2 0 0 0 0 4h3a1 1 0 0 0 1-1v-2" />
+          <path d="M3 5v14a2 2 0 0 0 2 2h15a1 1 0 0 0 1-1v-4" />
+        </symbol>
+        <symbol id="i-chevron" viewBox="0 0 24 24">
+          <polyline points="6 9 12 15 18 9" />
+        </symbol>
+        <symbol id="i-plus" viewBox="0 0 24 24">
+          <path d="M12 5v14M5 12h14" />
+        </symbol>
+      </defs>
+    </svg>
+
+    <!-- Header -->
+    <header class="site-header" id="top">
+      <div class="container header-inner">
+        <a class="brand" href="#top" aria-label="Contador de Dinero, inicio">
+          <span class="brand-mark" aria-hidden="true">
+            <svg viewBox="0 0 24 24"><use href="#i-wallet" /></svg>
+          </span>
+          <span class="brand-name">Contador de Dinero</span>
+        </a>
+        <nav class="site-nav" aria-label="Secciones">
+          <a href="#como-funciona">Cómo funciona</a>
+          <a href="#funciones">Funciones</a>
+          <a href="#asi-se-ve">Así se ve</a>
+          <a href="#preguntas">Preguntas</a>
+        </nav>
+        <a class="btn btn-small btn-primary" href="../">
+          Abrir la app
+          <svg class="icon" aria-hidden="true"><use href="#i-arrow" /></svg>
+        </a>
+      </div>
+    </header>
+
+    <main>
+      <!-- Hero -->
+      <section class="hero" aria-labelledby="hero-title">
+        <div class="hero-bg" aria-hidden="true"></div>
+        <div class="container hero-grid">
+          <div class="hero-copy">
+            <p class="eyebrow reveal">
+              <svg class="icon" aria-hidden="true"><use href="#i-spark" /></svg>
+              Gratis · Sin cuentas
+            </p>
+            <h1 id="hero-title" class="reveal" style="--d: 0.06s">
+              Sabé cuánto podés gastar <span class="grad-text">hoy</span>, sin planillas.
+            </h1>
+            <p class="lead reveal" style="--d: 0.12s">
+              Cargá tu plata y tu meta. Contador de Dinero calcula tu tope diario, lo ajusta
+              solo cada vez que gastás o te entra plata y te avisa antes de que una compra te
+              deje corto.
+            </p>
+            <div class="hero-actions reveal" style="--d: 0.18s">
+              <a class="btn btn-primary btn-large" href="../">
+                Probar la app ahora
+                <svg class="icon" aria-hidden="true"><use href="#i-arrow" /></svg>
+              </a>
+              <a class="btn btn-ghost btn-large" href="#como-funciona">Ver cómo funciona</a>
+            </div>
+            <ul class="trust-row reveal" style="--d: 0.24s">
+              <li>
+                <svg class="icon" aria-hidden="true"><use href="#i-check" /></svg>
+                Sin registro
+              </li>
+              <li>
+                <svg class="icon" aria-hidden="true"><use href="#i-check" /></svg>
+                Funciona offline
+              </li>
+              <li>
+                <svg class="icon" aria-hidden="true"><use href="#i-check" /></svg>
+                Tus datos quedan en tu celular
+              </li>
+            </ul>
+          </div>
+
+          <div class="hero-visual reveal" style="--d: 0.1s">
+            <div class="hero-glow" aria-hidden="true"></div>
+            <div class="hero-ring hero-ring-1" aria-hidden="true"></div>
+            <div class="hero-ring hero-ring-2" aria-hidden="true"></div>
+            <figure class="phone hero-phone">
+              <img
+                src="./shots/hoy.webp"
+                width="780"
+                height="1688"
+                alt="Pantalla Hoy de Contador de Dinero: tope de hoy $41.850, tu semana $292.950 y tu plata y tu meta."
+                fetchpriority="high"
+              />
+            </figure>
+            <div class="float-chip chip-a" aria-hidden="true">
+              <span class="chip-dot dot-green"></span>
+              <div>
+                <small>Tope de hoy</small>
+                <strong>$41.850</strong>
+              </div>
+            </div>
+            <div class="float-chip chip-b" aria-hidden="true">
+              <span class="chip-dot dot-violet"></span>
+              <div>
+                <small>Meta de ahorro</small>
+                <strong>100%</strong>
+              </div>
+            </div>
+            <div class="float-chip chip-c" aria-hidden="true">
+              <span class="chip-dot dot-orange"></span>
+              <div>
+                <small>Gastos hormiga</small>
+                <strong>17%</strong>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Cómo funciona -->
+      <section class="section" id="como-funciona" aria-labelledby="como-title">
+        <div class="container">
+          <div class="section-head reveal">
+            <p class="kicker kicker-green">Cómo funciona</p>
+            <h2 id="como-title">Tres pasos y tu plata deja de ser un misterio</h2>
+            <p class="section-sub">
+              Nada de hojas de cálculo ni cuentas mentales. La app hace el trabajo mientras vos
+              vivís.
+            </p>
+          </div>
+
+          <ol class="steps">
+            <li class="step reveal" style="--d: 0.04s">
+              <span class="step-num tone-green">01</span>
+              <span class="icon-tile t-green" aria-hidden="true">
+                <svg class="icon"><use href="#i-wallet" /></svg>
+              </span>
+              <h3>Cargá tu plata y tu meta</h3>
+              <p>
+                Decís con cuánto arrancás y cuánto querés conservar. Al instante ves cuánto
+                podés gastar por día para llegar sin tocar ese ahorro.
+              </p>
+            </li>
+            <li class="step reveal" style="--d: 0.1s">
+              <span class="step-num tone-cyan">02</span>
+              <span class="icon-tile t-cyan" aria-hidden="true">
+                <svg class="icon"><use href="#i-zap" /></svg>
+              </span>
+              <h3>Anotá lo que entra y lo que sale</h3>
+              <p>
+                Escribís <strong>40k</strong>, tocás <strong>kiosco</strong> y listo. La app
+                clasifica el gasto en hormiga, común o grande y recalcula todo al momento.
+              </p>
+            </li>
+            <li class="step reveal" style="--d: 0.16s">
+              <span class="step-num tone-violet">03</span>
+              <span class="icon-tile t-violet" aria-hidden="true">
+                <svg class="icon"><use href="#i-target" /></svg>
+              </span>
+              <h3>Dejá que el tope se ajuste solo</h3>
+              <p>
+                Si te pasás un día, el exceso se reparte entre los días que quedan. Si no
+                gastás, el tope de mañana sube. Vos solo mirás el número y disfrutás.
+              </p>
+            </li>
+          </ol>
+        </div>
+      </section>
+
+      <!-- Funciones -->
+      <section class="section section-tight" id="funciones" aria-labelledby="funciones-title">
+        <div class="container">
+          <div class="section-head reveal">
+            <p class="kicker kicker-cyan">Funciones</p>
+            <h2 id="funciones-title">Todo lo que necesitás para llegar a fin de mes</h2>
+            <p class="section-sub">
+              Pensada para el día a día: rápida de usar, clara para mirar y con colores que te
+              dicen todo de un vistazo.
+            </p>
+          </div>
+
+          <div class="features">
+            <article class="feature reveal" style="--d: 0.02s">
+              <span class="icon-tile t-green" aria-hidden="true">
+                <svg class="icon"><use href="#i-target" /></svg>
+              </span>
+              <h3>Tope diario automático</h3>
+              <p>
+                Se recalcula todos los días con la plata que queda y los días que faltan.
+                Nunca más cuentas en una servilleta.
+              </p>
+            </article>
+            <article class="feature reveal" style="--d: 0.06s">
+              <span class="icon-tile t-orange" aria-hidden="true">
+                <svg class="icon"><use href="#i-layers" /></svg>
+              </span>
+              <h3>Gastos en 3 tipos</h3>
+              <p>
+                <span class="tag tag-hormiga">Hormiga</span>
+                <span class="tag tag-normal">Común</span>
+                <span class="tag tag-grande">Grande</span>
+                Se clasifican solos según el monto y ves en qué se te va la plata.
+              </p>
+            </article>
+            <article class="feature reveal" style="--d: 0.1s">
+              <span class="icon-tile t-cyan" aria-hidden="true">
+                <svg class="icon"><use href="#i-cart" /></svg>
+              </span>
+              <h3>Simulador de compra</h3>
+              <p>
+                Antes de comprar, probá el monto: te dice si entra en el día o cuánto te deja
+                de tope para mañana.
+              </p>
+            </article>
+            <article class="feature reveal" style="--d: 0.14s">
+              <span class="icon-tile t-violet" aria-hidden="true">
+                <svg class="icon"><use href="#i-coin" /></svg>
+              </span>
+              <h3>Meta de ahorro protegida</h3>
+              <p>
+                Ponés cuánto querés guardar y la app cuida esa meta. Los anillos te muestran
+                cuánto falta, sin vueltas.
+              </p>
+            </article>
+            <article class="feature reveal" style="--d: 0.02s">
+              <span class="icon-tile t-teal" aria-hidden="true">
+                <svg class="icon"><use href="#i-in" /></svg>
+              </span>
+              <h3>Pagos por origen</h3>
+              <p>
+                Sueldo, cliente, venta, transferencia o changa. Sabés de dónde viene cada peso
+                y cuánto entra por cada origen.
+              </p>
+            </article>
+            <article class="feature reveal" style="--d: 0.06s">
+              <span class="icon-tile t-amber" aria-hidden="true">
+                <svg class="icon"><use href="#i-file" /></svg>
+              </span>
+              <h3>Exportá a Excel</h3>
+              <p>
+                Descargás un CSV con totales por año, mes, semana y día, más el detalle de cada
+                movimiento, listo para abrir donde quieras.
+              </p>
+            </article>
+            <article class="feature reveal" style="--d: 0.1s">
+              <span class="icon-tile t-blue" aria-hidden="true">
+                <svg class="icon"><use href="#i-offline" /></svg>
+              </span>
+              <h3>Offline y sin cuentas</h3>
+              <p>
+                No hay registro ni servidores. Tus datos viven en tu celular y la app abre
+                igual aunque no tengas internet.
+              </p>
+            </article>
+            <article class="feature reveal" style="--d: 0.14s">
+              <span class="icon-tile t-red" aria-hidden="true">
+                <svg class="icon"><use href="#i-phone" /></svg>
+              </span>
+              <h3>Widget de Android</h3>
+              <p>
+                Poné cuánto podés gastar hoy directo en tu pantalla de inicio, sin abrir la
+                app. Se actualiza solo cuando anotás algo.
+              </p>
+            </article>
+          </div>
+        </div>
+      </section>
+
+      <!-- Así se ve -->
+      <section class="section" id="asi-se-ve" aria-labelledby="galeria-title">
+        <div class="container">
+          <div class="section-head reveal">
+            <p class="kicker kicker-violet">Así se ve</p>
+            <h2 id="galeria-title">Cuatro pantallas, todo claro</h2>
+            <p class="section-sub">
+              Diseño oscuro con acentos de color: verde para lo que entra, rojo para lo que
+              sale y un color para cada tipo de gasto.
+            </p>
+          </div>
+
+          <div class="gallery reveal" style="--d: 0.06s">
+            <figure class="gallery-item">
+              <div class="phone">
+                <img
+                  src="./shots/hoy.webp"
+                  width="780"
+                  height="1688"
+                  loading="lazy"
+                  alt="Pantalla Hoy: tope máximo diario, resumen semanal, botones para anotar gasto o pago y tu plata y tu meta."
+                />
+              </div>
+              <figcaption>
+                <strong>Hoy</strong>
+                <span>Tu tope, tu semana y tus números principales, de un vistazo.</span>
+              </figcaption>
+            </figure>
+            <figure class="gallery-item">
+              <div class="phone">
+                <img
+                  src="./shots/ciclo.webp"
+                  width="780"
+                  height="1688"
+                  loading="lazy"
+                  alt="Pantalla Tu ciclo en números con anillos de día, gastado y meta, y la composición de gastos en hormiga, normal y grande."
+                />
+              </div>
+              <figcaption>
+                <strong>Tu ciclo en números</strong>
+                <span>Anillos de avance, gasto y meta más la composición de tus gastos.</span>
+              </figcaption>
+            </figure>
+            <figure class="gallery-item">
+              <div class="phone">
+                <img
+                  src="./shots/movimientos.webp"
+                  width="780"
+                  height="1688"
+                  loading="lazy"
+                  alt="Pantalla Movimientos: filtros por pagos, gastos, hormiga y grandes, pagos por origen y el historial agrupado por día."
+                />
+              </div>
+              <figcaption>
+                <strong>Movimientos</strong>
+                <span>Filtrá por pagos, gastos, hormiga o grandes y mirá todo por día.</span>
+              </figcaption>
+            </figure>
+            <figure class="gallery-item">
+              <div class="phone">
+                <img
+                  src="./shots/plan.webp"
+                  width="780"
+                  height="1688"
+                  loading="lazy"
+                  alt="Pantalla Meta y Simulador: simulador de compra, meta de ahorro, modo frente a excesos y configuración del ciclo."
+                />
+              </div>
+              <figcaption>
+                <strong>Meta y Simulador</strong>
+                <span>Probá una compra antes de hacerla y ajustá tu meta cuando quieras.</span>
+              </figcaption>
+            </figure>
+          </div>
+        </div>
+      </section>
+
+      <!-- Carga rápida -->
+      <section class="section section-tight" aria-labelledby="carga-title">
+        <div class="container spotlight">
+          <div class="spotlight-visual reveal">
+            <div class="spotlight-glow" aria-hidden="true"></div>
+            <figure class="phone spotlight-phone">
+              <img
+                src="./shots/carga.webp"
+                width="780"
+                height="1688"
+                loading="lazy"
+                alt="Hoja de carga rápida: se escribió 40k, con atajos de monto, fecha de hoy y botón Continuar."
+              />
+            </figure>
+          </div>
+          <div class="spotlight-copy reveal" style="--d: 0.08s">
+            <p class="kicker kicker-amber">Carga rápida</p>
+            <h2 id="carga-title">Anotá un gasto en lo que tardás en abrir Instagram</h2>
+            <p class="section-sub">
+              La carga está pensada como un chat: escribís el monto, tocás la categoría y
+              seguís con tu día. Sin menús interminables ni formularios eternos.
+            </p>
+            <ul class="check-list">
+              <li>
+                <span class="check-bullet cb-green" aria-hidden="true">
+                  <svg class="icon"><use href="#i-check" /></svg>
+                </span>
+                <span><strong>Escribí <em>40k</em> y tocá Enter.</strong> Los montos se entienden solos: 40k son $40.000.</span>
+              </li>
+              <li>
+                <span class="check-bullet cb-cyan" aria-hidden="true">
+                  <svg class="icon"><use href="#i-check" /></svg>
+                </span>
+                <span><strong>Atajos de monto y fecha.</strong> Un toque para +$1.000, +$5.000, +$10.000 o +$50.000, y la fecha de hoy ya viene puesta.</span>
+              </li>
+              <li>
+                <span class="check-bullet cb-orange" aria-hidden="true">
+                  <svg class="icon"><use href="#i-check" /></svg>
+                </span>
+                <span><strong>Cambiá el tipo con un toque.</strong> Hormiga, común o grande: la app lo sugiere según el monto y vos lo ajustás si querés.</span>
+              </li>
+              <li>
+                <span class="check-bullet cb-violet" aria-hidden="true">
+                  <svg class="icon"><use href="#i-check" /></svg>
+                </span>
+                <span><strong>Ingresos con origen y detalle.</strong> Elegí sueldo, cliente, venta o tu categoría con precio fijo y el monto se completa solo.</span>
+              </li>
+            </ul>
+          </div>
+        </div>
+      </section>
+
+      <!-- Ejemplo real -->
+      <section class="section" aria-labelledby="ejemplo-title">
+        <div class="container">
+          <div class="section-head reveal">
+            <p class="kicker kicker-green">La matemática, sin vueltas</p>
+            <h2 id="ejemplo-title">Mirá cómo se ajusta solo</h2>
+            <p class="section-sub">
+              Un ejemplo con números redondos para que veas qué hace la app cuando te pasás o
+              cuando te sobra.
+            </p>
+          </div>
+
+          <div class="examples">
+            <article class="example-card reveal" style="--d: 0.02s">
+              <span class="example-label tone-green">Punto de partida</span>
+              <p class="example-input">Tenés $1.000.000 y querés conservar $500.000 en 20 días.</p>
+              <p class="example-output tone-green">$25.000<span>/día</span></p>
+              <p class="example-note">Ese es tu tope diario para llegar tranquilo a la meta.</p>
+            </article>
+            <article class="example-card reveal" style="--d: 0.06s">
+              <span class="example-label tone-amber">Te pasaste un día</span>
+              <p class="example-input">Un día gastás $35.000.</p>
+              <p class="example-output tone-amber">$24.474<span>/día</span></p>
+              <p class="example-note">El exceso se reparte entre los 19 días que quedan.</p>
+            </article>
+            <article class="example-card reveal" style="--d: 0.1s">
+              <span class="example-label tone-cyan">Te sobró plata</span>
+              <p class="example-input">Dos días seguidos sin gastar nada.</p>
+              <p class="example-output tone-cyan">$27.778<span>/día</span></p>
+              <p class="example-note">El tope sube solo para los 18 días restantes.</p>
+            </article>
+            <article class="example-card reveal" style="--d: 0.14s">
+              <span class="example-label tone-violet">Antes de una compra grande</span>
+              <p class="example-input">Probás una compra de $125.000 en el simulador.</p>
+              <p class="example-output tone-violet">$19.737<span>/día</span></p>
+              <p class="example-note">Te avisa con cuánto arrancás mañana si la hacés igual.</p>
+            </article>
+          </div>
+          <p class="example-footnote reveal">
+            Ejemplo ilustrativo con un ciclo de 20 días y la opción «bajar el tope» activada.
+          </p>
+        </div>
+      </section>
+
+      <!-- Preguntas -->
+      <section class="section" id="preguntas" aria-labelledby="faq-title">
+        <div class="container faq-layout">
+          <div class="section-head faq-head reveal">
+            <p class="kicker kicker-cyan">Preguntas frecuentes</p>
+            <h2 id="faq-title">Lo que todo el mundo pregunta antes de entrar</h2>
+            <p class="section-sub">
+              ¿Quedó alguna duda? Abrí la app y probala con el ejemplo que trae en un toque.
+            </p>
+            <a class="btn btn-ghost" href="../">
+              Abrir la app
+              <svg class="icon" aria-hidden="true"><use href="#i-arrow" /></svg>
+            </a>
+          </div>
+
+          <div class="faq-list reveal" style="--d: 0.06s">
+            <details class="faq-item" open>
+              <summary>
+                ¿Es gratis?
+                <span class="faq-icon" aria-hidden="true">
+                  <svg class="icon"><use href="#i-chevron" /></svg>
+                </span>
+              </summary>
+              <p>
+                Sí. La app es gratis y no pide registro: la abrís desde el navegador o la
+                instalás en tu celular y listo.
+              </p>
+            </details>
+            <details class="faq-item">
+              <summary>
+                ¿Dónde se guardan mis datos?
+                <span class="faq-icon" aria-hidden="true">
+                  <svg class="icon"><use href="#i-chevron" /></svg>
+                </span>
+              </summary>
+              <p>
+                Solo en tu dispositivo, en el almacenamiento local del navegador o de la app.
+                No hay cuentas, servidores ni terceros: nadie más ve tus movimientos.
+              </p>
+            </details>
+            <details class="faq-item">
+              <summary>
+                ¿Cómo la instalo en el celular?
+                <span class="faq-icon" aria-hidden="true">
+                  <svg class="icon"><use href="#i-chevron" /></svg>
+                </span>
+              </summary>
+              <p>
+                En Android, abrí el link en Chrome, tocá el menú ⋮ y elegí
+                <strong>Instalar app</strong>. En iPhone, abrí el link en Safari, tocá
+                <strong>Compartir</strong> y después <strong>Agregar a inicio</strong>. En la
+                compu funciona directo en el navegador.
+              </p>
+            </details>
+            <details class="faq-item">
+              <summary>
+                ¿Funciona sin internet?
+                <span class="faq-icon" aria-hidden="true">
+                  <svg class="icon"><use href="#i-chevron" /></svg>
+                </span>
+              </summary>
+              <p>
+                Sí. Después de la primera visita queda guardada en tu dispositivo: podés abrirla
+                y anotar movimientos sin conexión. Cuando vuelva el internet no se pierde nada.
+              </p>
+            </details>
+            <details class="faq-item">
+              <summary>
+                ¿Sirve en iPhone?
+                <span class="faq-icon" aria-hidden="true">
+                  <svg class="icon"><use href="#i-chevron" /></svg>
+                </span>
+              </summary>
+              <p>
+                Sí, se usa desde Safari como cualquier otra web y se agrega a la pantalla de
+                inicio. El widget del escritorio es solo para Android.
+              </p>
+            </details>
+            <details class="faq-item">
+              <summary>
+                ¿Qué pasa cuando termina el ciclo?
+                <span class="faq-icon" aria-hidden="true">
+                  <svg class="icon"><use href="#i-chevron" /></svg>
+                </span>
+              </summary>
+              <p>
+                La app te muestra si cumpliste la meta y arranca un ciclo nuevo con la plata
+                que te quedó, sin borrar tu historial de movimientos.
+              </p>
+            </details>
+          </div>
+        </div>
+      </section>
+
+      <!-- CTA final -->
+      <section class="section final-section" aria-labelledby="cta-title">
+        <div class="container">
+          <div class="final-card reveal">
+            <div class="final-glow" aria-hidden="true"></div>
+            <p class="kicker kicker-green">Empezá hoy</p>
+            <h2 id="cta-title">Tu plata, clara. Tu tope, resuelto.</h2>
+            <p class="final-sub">
+              Cargá tu plata y tu meta, anotá tus movimientos y dejá que la app haga las
+              cuentas. En menos de un minuto ya sabés cuánto podés gastar hoy.
+            </p>
+            <div class="final-actions">
+              <a class="btn btn-primary btn-large" href="../">
+                Abrir la app
+                <svg class="icon" aria-hidden="true"><use href="#i-arrow" /></svg>
+              </a>
+              <a class="btn btn-ghost btn-large" href="#como-funciona">Ver cómo funciona</a>
+            </div>
+            <p class="final-note">
+              Gratis · Sin registro · Funciona offline · Android, iPhone y compu
+            </p>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <footer class="site-footer">
+      <div class="container footer-inner">
+        <div class="footer-brand">
+          <span class="brand-mark brand-mark-small" aria-hidden="true">
+            <svg viewBox="0 0 24 24"><use href="#i-wallet" /></svg>
+          </span>
+          <div>
+            <strong>Contador de Dinero</strong>
+            <p>Hecho para llegar a fin de mes sin sorpresas.</p>
+          </div>
+        </div>
+        <nav class="footer-nav" aria-label="Enlaces del pie">
+          <a href="#como-funciona">Cómo funciona</a>
+          <a href="#funciones">Funciones</a>
+          <a href="#preguntas">Preguntas</a>
+          <a href="../">Abrir la app</a>
+        </nav>
+        <p class="footer-copy">© <span id="year">2026</span> Contador de Dinero</p>
+      </div>
+    </footer>
+
+    <script type="module" src="./landing.js"></script>
+  </body>
+</html>
