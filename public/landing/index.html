@@ -123,8 +123,8 @@
           <a href="#asi-se-ve">Así se ve</a>
           <a href="#preguntas">Preguntas</a>
         </nav>
-        <a class="btn btn-small btn-primary" href="../">
-          Abrir la app
+        <a class="btn btn-small btn-primary" href="#lista-de-espera">
+          Anotarme en la lista
           <svg class="icon" aria-hidden="true"><use href="#i-arrow" /></svg>
         </a>
       </div>
@@ -149,8 +149,8 @@
               deje corto.
             </p>
             <div class="hero-actions reveal" style="--d: 0.18s">
-              <a class="btn btn-primary btn-large" href="../">
-                Probar la app ahora
+              <a class="btn btn-primary btn-large" href="#lista-de-espera">
+                Anotarme para probarla
                 <svg class="icon" aria-hidden="true"><use href="#i-arrow" /></svg>
               </a>
               <a class="btn btn-ghost btn-large" href="#como-funciona">Ver cómo funciona</a>
@@ -540,8 +540,8 @@
             <p class="section-sub">
               ¿Quedó alguna duda? Abrí la app y probala con el ejemplo que trae en un toque.
             </p>
-            <a class="btn btn-ghost" href="../">
-              Abrir la app
+            <a class="btn btn-ghost" href="#lista-de-espera">
+              Anotarme en la lista
               <svg class="icon" aria-hidden="true"><use href="#i-arrow" /></svg>
             </a>
           </div>
@@ -625,6 +625,34 @@
         </div>
       </section>
 
+      <!-- Lista de espera -->
+      <section class="section section-tight" id="lista-de-espera" aria-labelledby="espera-title">
+        <div class="container">
+          <div class="final-card waitlist-card reveal">
+            <div class="final-glow" aria-hidden="true"></div>
+            <p class="kicker kicker-green">Acceso anticipado</p>
+            <h2 id="espera-title">Sumate a la lista de espera</h2>
+            <p class="final-sub">
+              Dejá tu mail y te avisamos cuando puedas entrar a la app. Solo usamos ese mail para
+              ese aviso.
+            </p>
+            <form class="waitlist-form" id="waitlist-form" action="https://formspree.io/f/FORMSPREE_ID" method="POST">
+              <label class="waitlist-field">
+                <span>Tu mail</span>
+                <input type="email" name="email" required autocomplete="email" placeholder="tu@mail.com" />
+              </label>
+              <label class="waitlist-consent">
+                <input type="checkbox" name="consent" value="si" required />
+                <span>Acepto que guarden mi mail solo para avisarme cuando la app esté disponible. Puedo pedir que lo borren cuando quiera.</span>
+              </label>
+              <input type="hidden" name="_subject" value="Lista de espera - Morlaco" />
+              <button class="btn btn-primary btn-large" type="submit">Anotarme en la lista</button>
+              <p class="waitlist-status" id="waitlist-status" role="status" aria-live="polite"></p>
+            </form>
+          </div>
+        </div>
+      </section>
+
       <!-- CTA final -->
       <section class="section final-section" aria-labelledby="cta-title">
         <div class="container">
@@ -637,8 +665,8 @@
               cuentas. En menos de un minuto ya sabés cuánto podés gastar hoy.
             </p>
             <div class="final-actions">
-              <a class="btn btn-primary btn-large" href="../">
-                Abrir la app
+              <a class="btn btn-primary btn-large" href="#lista-de-espera">
+                Anotarme en la lista
                 <svg class="icon" aria-hidden="true"><use href="#i-arrow" /></svg>
               </a>
               <a class="btn btn-ghost btn-large" href="#como-funciona">Ver cómo funciona</a>
@@ -666,7 +694,7 @@
           <a href="#como-funciona">Cómo funciona</a>
           <a href="#funciones">Funciones</a>
           <a href="#preguntas">Preguntas</a>
-          <a href="../">Abrir la app</a>
+          <a href="#lista-de-espera">Anotarme en la lista</a>
         </nav>
         <p class="footer-copy">© <span id="year">2026</span> Morlaco</p>
       </div>
